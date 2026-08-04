@@ -1,26 +1,28 @@
-<th:block th:fragment="auth-nav">
+<th:block th:fragment="auth-nav"
+          xmlns:th="http://www.thymeleaf.org"
+          xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-    <a th:if="${session.user == null}"
+    <a sec:authorize="isAnonymous()"
        th:href="@{/login}"
        class="user-account for-buy">
         <i class="icon icon-user"></i>
         <span>Login</span>
     </a>
 
-    <a th:if="${session.user == null}"
+    <a sec:authorize="isAnonymous()"
        th:href="@{/register}"
        class="user-account for-buy">
         <i class="icon icon-user"></i>
         <span>Register</span>
     </a>
 
-    <span th:if="${session.user != null}"
-              class="user-account for-buy">
+    <span sec:authorize="isAuthenticated()"
+          class="user-account for-buy">
         <i class="icon icon-user"></i>
-        <span th:text="${session.user.username}">Profile</span>
+        <span sec:authentication="name">Username</span>
     </span>
 
-    <a th:if="${session.user != null}"
+    <a sec:authorize="isAuthenticated()"
        th:href="@{/reservations/my}"
        class="cart for-buy">
         <i class="icon icon-clipboard"></i>
@@ -30,16 +32,22 @@
         </span>
     </a>
 
-    <a th:if="${session.user != null and session.user.role.name() == 'ADMIN'}"
+    <a sec:authorize="hasRole('ADMIN')"
        th:href="@{/admin}"
        class="user-account for-buy">
         <span>Admin Section</span>
     </a>
 
-    <a th:if="${session.user != null}"
-       th:href="@{/logout}"
-       class="user-account for-buy">
-        <span>Logout</span>
-    </a>
+    <form sec:authorize="isAuthenticated()"
+          th:action="@{/logout}"
+          method="post"
+          style="display: inline;">
+
+        <button type="submit"
+                class="user-account for-buy"
+                style="background: none; border: none; padding: 0;">
+            <span>Logout</span>
+        </button>
+    </form>
 
 </th:block>

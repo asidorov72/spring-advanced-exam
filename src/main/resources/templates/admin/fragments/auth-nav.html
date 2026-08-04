@@ -1,0 +1,30 @@
+<th:block th:fragment="auth-nav"
+          xmlns:th="http://www.thymeleaf.org"
+          xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+    <div sec:authorize="isAuthenticated()"
+         class="d-flex align-items-center gap-4">
+
+        <span class="d-flex align-items-center gap-2">
+            <i class="icon icon-user"></i>
+            <span sec:authentication="name">Username</span>
+        </span>
+
+        <a th:href="@{/}">
+            Back to site
+        </a>
+
+        <form th:action="@{/logout}"
+              method="post"
+              class="m-0">
+
+            <button type="submit"
+                    class="btn btn-link p-0 border-0 text-decoration-none">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</th:block>

@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head th:replace="~{admin/fragments/head :: head('BookNest | Admin Dashboard')}">
 </head>
@@ -12,6 +14,7 @@
     </div>
 
     <main class="admin-content">
+        <div th:replace="~{admin/fragments/topbar :: topbar}"></div>
 
         <div th:replace="~{admin/fragments/header :: header('Admin Dashboard')}">
         </div>

@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head th:replace="~{fragments/head :: head(${book.title})}"></head>
 
-<body data-bs-spy="scroll" data-bs-target="#header" tabindex="0">
+<body data-bs-spy="scroll"
+      data-bs-target="#header"
+      tabindex="0">
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
@@ -42,6 +46,7 @@
 
                     <div class="mb-3">
                         <strong>Genre:</strong>
+
                         <span th:text="${book.genre.displayName}">
                             Fantasy
                         </span>
@@ -49,12 +54,15 @@
 
                     <div class="mb-3">
                         <strong>Release Year:</strong>
+
                         <span th:text="${book.releaseYear}">
                             2025
                         </span>
                     </div>
 
-                    <div class="mb-3" th:if="${session.user != null}">
+                    <div class="mb-3"
+                         sec:authorize="isAuthenticated()">
+
                         <strong>Status:</strong>
 
                         <span th:if="${reservedByCurrentUser}"
@@ -71,21 +79,25 @@
                               class="badge bg-danger">
                             Unavailable
                         </span>
+
                     </div>
 
                     <div class="mb-4">
                         <strong>Rental Price:</strong>
+
                         <span th:text="'$ ' + ${book.rentalPrice}">
                             $ 10.00
                         </span>
                     </div>
 
                     <div class="mb-4">
+
                         <h5>Description</h5>
 
                         <p th:text="${book.description}">
                             Book description
                         </p>
+
                     </div>
 
                     <div th:if="${successMessage}"
@@ -105,41 +117,58 @@
 
                     <div class="btn-wrap">
 
-                        <div th:if="${session.user == null}">
+                        <div sec:authorize="isAnonymous()">
+
                             <a th:href="@{/login}"
                                class="btn btn-outline-accent btn-accent-arrow">
+
                                 Reserve Book
+
                                 <i class="icon icon-ns-arrow-right"></i>
+
                             </a>
+
                         </div>
 
-                        <div th:if="${session.user != null and !reservedByCurrentUser and book.status.name() == 'ACTIVE'}">
+                        <div sec:authorize="isAuthenticated()"
+                             th:if="${!reservedByCurrentUser and book.status.name() == 'ACTIVE'}">
+
                             <form th:action="@{/books/{id}/reserve(id=${book.id})}"
                                   method="post">
 
                                 <button type="submit"
                                         class="btn btn-outline-accent btn-accent-arrow">
+
                                     Reserve Book
+
                                     <i class="icon icon-ns-arrow-right"></i>
+
                                 </button>
 
                             </form>
+
                         </div>
 
-                        <div th:if="${session.user != null and reservedByCurrentUser}">
+                        <div sec:authorize="isAuthenticated()"
+                             th:if="${reservedByCurrentUser}">
+
                             <button type="button"
                                     class="btn btn-secondary"
                                     disabled>
                                 Reserved by You
                             </button>
+
                         </div>
 
-                        <div th:if="${session.user != null and !reservedByCurrentUser and book.status.name() == 'INACTIVE'}">
+                        <div sec:authorize="isAuthenticated()"
+                             th:if="${!reservedByCurrentUser and book.status.name() == 'INACTIVE'}">
+
                             <button type="button"
                                     class="btn btn-secondary"
                                     disabled>
                                 Currently Unavailable
                             </button>
+
                         </div>
 
                     </div>
