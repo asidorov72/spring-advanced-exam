@@ -3,32 +3,53 @@ package bg.softuni.booknestadvanced.service;
 import bg.softuni.booknestadvanced.mapper.UserMapper;
 import bg.softuni.booknestadvanced.model.dto.UserDto;
 import bg.softuni.booknestadvanced.model.dto.UserEditRequest;
-import bg.softuni.booknestadvanced.model.dto.UserLoginRequest;
 import bg.softuni.booknestadvanced.model.dto.UserRegisterRequest;
 import bg.softuni.booknestadvanced.model.entity.User;
 import bg.softuni.booknestadvanced.model.enums.UserRole;
+import bg.softuni.booknestadvanced.model.security.BookNestUserDetails;
 import bg.softuni.booknestadvanced.repository.UserRepository;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
-public class UserService {
+public class UserService implements UserDetailsService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
     private final UserMapper userMapper;
 
-    public UserService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder,
-                       UserMapper userMapper) {
+    public UserService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            UserMapper userMapper
+    ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException(
+                                "User with username '%s' was not found."
+                                        .formatted(username)
+                        )
+                );
+
+        return new BookNestUserDetails(
+                user.getId(),
+                user.getUsername(),
+                user.getPassword(),
+                user.getRole()
+        );
     }
 
     public boolean register(UserRegisterRequest request) {
@@ -55,14 +76,6 @@ public class UserService {
         return true;
     }
 
-    public Optional<UserDto> login(UserLoginRequest request) {
-        return userRepository.findByUsername(request.getUsername())
-                .filter(user -> passwordEncoder.matches(
-                        request.getPassword(),
-                        user.getPassword()))
-                .map(userMapper::toDto);
-    }
-
     public List<UserDto> getAllUsers() {
         return userRepository.findAll()
                 .stream()
@@ -72,14 +85,18 @@ public class UserService {
 
     public UserDto getUserById(UUID id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found")
+                );
 
         return userMapper.toDto(user);
     }
 
     public void updateUser(UUID id, UserEditRequest request) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found")
+                );
 
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
@@ -92,5 +109,4 @@ public class UserService {
     public long getUsersCount() {
         return userRepository.count();
     }
-
 }

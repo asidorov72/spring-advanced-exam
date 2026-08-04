@@ -1,10 +1,10 @@
 package bg.softuni.booknestadvanced.web.controller;
 
 import bg.softuni.booknestadvanced.model.dto.BookDto;
-import bg.softuni.booknestadvanced.model.dto.UserDto;
+import bg.softuni.booknestadvanced.model.security.BookNestUserDetails;
 import bg.softuni.booknestadvanced.service.BookService;
 import bg.softuni.booknestadvanced.service.ReservationService;
-import jakarta.servlet.http.HttpSession;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -19,13 +19,18 @@ public class BookController {
     private final BookService bookService;
     private final ReservationService reservationService;
 
-    public BookController(BookService bookService, ReservationService reservationService) {
+    public BookController(
+            BookService bookService,
+            ReservationService reservationService
+    ) {
         this.bookService = bookService;
         this.reservationService = reservationService;
     }
 
     @GetMapping
-    public ModelAndView viewBooksPage(@RequestParam(required = false) String query) {
+    public ModelAndView viewBooksPage(
+            @RequestParam(required = false) String query
+    ) {
         ModelAndView mv = new ModelAndView("books");
 
         mv.addObject("activePage", "books");
@@ -36,39 +41,41 @@ public class BookController {
     }
 
     @GetMapping("/{id}")
-    public ModelAndView viewBookDetails(@PathVariable UUID id, HttpSession session) {
+    public ModelAndView viewBookDetails(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal BookNestUserDetails currentUser
+    ) {
         BookDto book = bookService.getBookById(id);
 
-        ModelAndView mv = new ModelAndView("book-details");
+        boolean reservedByCurrentUser = currentUser != null
+                && reservationService.isReservedByCurrentUser(
+                id,
+                currentUser.getId()
+        );
 
-        UserDto user = (UserDto) session.getAttribute("user");
-
-        boolean reservedByCurrentUser = user != null
-                && reservationService.isReservedByCurrentUser(id, user.getId());
-
-        mv.addObject("book", book);
-        mv.addObject("activePage", "books");
-        mv.addObject("reservedByCurrentUser", reservedByCurrentUser);
-
-        return mv;
+        return new ModelAndView("book-details")
+                .addObject("book", book)
+                .addObject("activePage", "books")
+                .addObject("reservedByCurrentUser", reservedByCurrentUser);
     }
 
     @PostMapping("/{id}/reserve")
-    public String reserveBook(@PathVariable UUID id,
-                              HttpSession session,
-                              RedirectAttributes redirectAttributes) {
-
-        UserDto user = (UserDto) session.getAttribute("user");
-
-        if (user == null) {
-            return "redirect:/login";
-        }
-
+    public String reserveBook(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal BookNestUserDetails currentUser,
+            RedirectAttributes redirectAttributes
+    ) {
         try {
-            reservationService.reserveBook(id, user.getId());
-            redirectAttributes.addFlashAttribute("successMessage", "Book reserved successfully!");
+            reservationService.reserveBook(id, currentUser.getId());
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Book reserved successfully!"
+            );
         } catch (IllegalStateException | IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    e.getMessage()
+            );
         }
 
         return "redirect:/books/" + id;

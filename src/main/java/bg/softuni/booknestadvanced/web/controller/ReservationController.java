@@ -1,9 +1,9 @@
 package bg.softuni.booknestadvanced.web.controller;
 
 import bg.softuni.booknestadvanced.model.dto.ReservationDto;
-import bg.softuni.booknestadvanced.model.dto.UserDto;
+import bg.softuni.booknestadvanced.model.security.BookNestUserDetails;
 import bg.softuni.booknestadvanced.service.ReservationService;
-import jakarta.servlet.http.HttpSession;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,12 +22,11 @@ public class ReservationController {
     }
 
     @GetMapping("/my")
-    public ModelAndView getMyReservations(HttpSession session) {
-
-        UserDto user = (UserDto) session.getAttribute("user");
-
+    public ModelAndView getMyReservations(
+            @AuthenticationPrincipal BookNestUserDetails currentUser
+    ) {
         List<ReservationDto> reservations =
-                reservationService.getUserReservations(user.getId());
+                reservationService.getUserReservations(currentUser.getId());
 
         return new ModelAndView("my-reservations")
                 .addObject("reservations", reservations);
