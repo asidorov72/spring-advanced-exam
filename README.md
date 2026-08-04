@@ -1,8 +1,8 @@
 # BookNest Advanced
 
-BookNest Advanced is an online book reservation platform built with Spring Boot and Thymeleaf as part of the SoftUni Spring Fundamentals course.
+BookNest Advanced is an online book reservation platform built with Spring Boot, Spring Security, and Thymeleaf as part of the SoftUni Spring Advanced course.
 
-The application allows users to browse books, reserve books, manage personal reservations, and provides an administration area for managing users, books, reservations, and transactions.
+The application allows guests to browse books, authenticated users to reserve books and manage personal reservations, and administrators to manage users, books, reservations, and transactions through a protected administration area.
 
 ## Repository
 
@@ -39,10 +39,17 @@ http://localhost:8098/admin
 ### Authentication & Authorization
 
 * User Registration
-* User Login
-* User Logout
+* Spring Security Login
+* Spring Security Logout
+* BCrypt Password Encoding
+* Custom `UserDetailsService`
+* Custom `BookNestUserDetails`
 * Profile Editing
-* Role-Based Access Control (USER / ADMIN)
+* Role-Based Access Control
+* USER and ADMIN Roles
+* Protected Application Routes
+* Custom Access-Denied Page
+* Thymeleaf Security Integration
 
 ### Book Management
 
@@ -52,6 +59,7 @@ http://localhost:8098/admin
 * Create Book
 * Edit Book
 * Delete Book
+* ACTIVE and INACTIVE Book Statuses
 
 ### Reservations
 
@@ -59,20 +67,28 @@ http://localhost:8098/admin
 * View Personal Reservations
 * Duplicate Reservation Prevention
 * Reservation History
+* Current User Reservation Counter
+* Authenticated-User-Only Reservation Creation
 
 ### Transactions
 
 * Automatic Transaction Creation
 * Transaction Monitoring
 * Read-Only Transaction Records
+* Simulated Payment History
 
 ### Administration
 
+* ADMIN-Only Access
 * Dashboard Statistics
 * User Management
 * Book Management
 * Reservation Management
 * Transaction Monitoring
+* Dedicated Administration Top Bar
+* Authenticated Username Display
+* Logout Action
+* Back to Public Site Link
 
 ### Contact Module
 
@@ -87,14 +103,17 @@ http://localhost:8098/admin
 
 * Java 17
 * Spring Boot 3.4.0
+* Spring Framework
 * Spring MVC
 * Spring Data JPA
+* Spring Security
 * Hibernate
 * Bean Validation
 
 ### Frontend
 
 * Thymeleaf
+* Thymeleaf Spring Security Extras
 * Bootstrap 5
 * Booksaw Template
 
@@ -106,10 +125,41 @@ http://localhost:8098/admin
 
 * JUnit 5
 * Mockito
+* Spring Boot Test
+* Spring Security Test
+* MockMvc
 
 ### Build Tool
 
 * Maven
+
+---
+
+## Security
+
+Authentication and authorization are handled by Spring Security.
+
+### Authentication
+
+* Custom login page
+* Authentication through `UserDetailsService`
+* Custom authenticated principal
+* BCrypt password verification
+* Spring Security-managed session
+* POST-based logout
+* Login failure redirect
+
+### Authorization
+
+* Public access to home, login, registration, informational pages, and book browsing
+* Authenticated access to personal reservations
+* Authenticated access to book reservation operations
+* ADMIN-only access to `/admin/**`
+* Custom access-denied handling
+* Role-based Thymeleaf rendering with `sec:authorize`
+* Authenticated username rendering with `sec:authentication`
+
+The previous custom `HttpSession` authentication and MVC authentication interceptor were removed.
 
 ---
 
@@ -118,9 +168,11 @@ http://localhost:8098/admin
 * Only ACTIVE books can be reserved.
 * Multiple users can reserve the same book.
 * The same user cannot reserve the same book more than once.
+* Only authenticated users can create reservations.
 * Every reservation automatically creates a transaction.
 * Transactions are used to simulate payments and provide audit history.
 * Transaction records are read-only.
+* Only users with the ADMIN role can access the administration area.
 
 ---
 
@@ -128,70 +180,7 @@ http://localhost:8098/admin
 
 ### Administrator
 
-admin / admin123
-
-### User
-
-user / user123
-
----
-
-## Automated Tests
-
-Implemented unit tests for:
-
-* BookService
-* ReservationService
-
-Current test coverage includes:
-
-* Book Search
-* Book Retrieval
-* Book Creation
-* Book Update
-* Reservation Creation
-* Reservation Validation
-* Duplicate Reservation Prevention
-* Transaction Creation
-
-**10 unit tests passing.**
-
----
-
-## Project Structure
-
-### Main Entities
-
-* User
-* Book
-* Reservation
-* Transaction
-
-### User Roles
-
-* USER
-* ADMIN
-
----
-
-## Project Status
-
-Project completed as part of the SoftUni Spring Fundamentals course.
-
-Implemented:
-
-* Authentication & Authorization
-* User Management
-* Book Management
-* Reservations
-* Transactions
-* Administration Area
-* Dashboard Statistics
-* Contact Form
-* Mailtrap Integration
-* Book Search
-* Book Details
-* My Reservations
-* Unit Tests
-
-**Status: Completed and Fully Functional**
+```text
+Username: admin
+Password: admin123
+Role: ADMIN
