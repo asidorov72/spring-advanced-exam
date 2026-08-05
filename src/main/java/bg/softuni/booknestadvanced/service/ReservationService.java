@@ -5,13 +5,12 @@ import bg.softuni.booknestadvanced.model.dto.ReservationDto;
 import bg.softuni.booknestadvanced.model.dto.ReservationEditRequest;
 import bg.softuni.booknestadvanced.model.entity.Book;
 import bg.softuni.booknestadvanced.model.entity.Reservation;
-import bg.softuni.booknestadvanced.model.entity.Transaction;
 import bg.softuni.booknestadvanced.model.entity.User;
 import bg.softuni.booknestadvanced.model.enums.BookStatus;
-import bg.softuni.booknestadvanced.model.enums.TransactionStatus;
+import bg.softuni.booknestadvanced.client.TransactionServiceClient;
+import bg.softuni.booknestadvanced.model.dto.TransactionCreateRequest;
 import bg.softuni.booknestadvanced.repository.BookRepository;
 import bg.softuni.booknestadvanced.repository.ReservationRepository;
-import bg.softuni.booknestadvanced.repository.TransactionRepository;
 import bg.softuni.booknestadvanced.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -24,18 +23,18 @@ import java.util.UUID;
 public class ReservationService {
 
     private final ReservationRepository reservationRepository;
-    private final TransactionRepository transactionRepository;
+    private final TransactionServiceClient transactionServiceClient;
     private final BookRepository bookRepository;
     private final UserRepository userRepository;
     private final ReservationMapper reservationMapper;
 
     public ReservationService(ReservationRepository reservationRepository,
-                              TransactionRepository transactionRepository,
+                              TransactionServiceClient transactionServiceClient,
                               BookRepository bookRepository,
                               UserRepository userRepository,
                               ReservationMapper reservationMapper) {
         this.reservationRepository = reservationRepository;
-        this.transactionRepository = transactionRepository;
+        this.transactionServiceClient = transactionServiceClient;
         this.bookRepository = bookRepository;
         this.userRepository = userRepository;
         this.reservationMapper = reservationMapper;
@@ -65,13 +64,12 @@ public class ReservationService {
 
         reservationRepository.save(reservation);
 
-        Transaction transaction = new Transaction()
-                .setUser(user)
-                .setReservation(reservation)
-                .setAmount(book.getRentalPrice())
-                .setStatus(TransactionStatus.SUCCESSFUL);
+        TransactionCreateRequest request = new TransactionCreateRequest()
+                .setUserId(user.getId())
+                .setReservationId(reservation.getId())
+                .setAmount(book.getRentalPrice());
 
-        transactionRepository.save(transaction);
+        transactionServiceClient.createTransaction(request);
     }
 
     public boolean isReservedByCurrentUser(UUID bookId, UUID userId) {
@@ -111,7 +109,7 @@ public class ReservationService {
 
     @Transactional
     public void deleteReservation(UUID id) {
-        transactionRepository.deleteByReservationId(id);
+        transactionServiceClient.deleteTransactionByReservationId(id);
         reservationRepository.deleteById(id);
     }
 
