@@ -1,16 +1,15 @@
 package bg.softuni.booknestadvanced.service;
 
+import bg.softuni.booknestadvanced.client.TransactionServiceClient;
 import bg.softuni.booknestadvanced.mapper.ReservationMapper;
+import bg.softuni.booknestadvanced.model.dto.TransactionCreateRequest;
 import bg.softuni.booknestadvanced.model.entity.Book;
 import bg.softuni.booknestadvanced.model.entity.Reservation;
-import bg.softuni.booknestadvanced.model.entity.Transaction;
 import bg.softuni.booknestadvanced.model.entity.User;
 import bg.softuni.booknestadvanced.model.enums.BookStatus;
 import bg.softuni.booknestadvanced.model.enums.Genre;
-import bg.softuni.booknestadvanced.model.enums.TransactionStatus;
 import bg.softuni.booknestadvanced.repository.BookRepository;
 import bg.softuni.booknestadvanced.repository.ReservationRepository;
-import bg.softuni.booknestadvanced.repository.TransactionRepository;
 import bg.softuni.booknestadvanced.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +24,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -35,7 +35,7 @@ class ReservationServiceTest {
     private ReservationRepository reservationRepository;
 
     @Mock
-    private TransactionRepository transactionRepository;
+    private TransactionServiceClient transactionServiceClient;
 
     @Mock
     private BookRepository bookRepository;
@@ -52,7 +52,7 @@ class ReservationServiceTest {
     void setUp() {
         reservationService = new ReservationService(
                 reservationRepository,
-                transactionRepository,
+                transactionServiceClient,
                 bookRepository,
                 userRepository,
                 reservationMapper
@@ -60,34 +60,55 @@ class ReservationServiceTest {
     }
 
     @Test
-    void reserveBookShouldCreateReservationAndTransaction() {
+    void reserveBookShouldCreateReservationAndSendTransactionRequest() {
         UUID bookId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
+        UUID reservationId = UUID.randomUUID();
 
         Book book = createBook();
         User user = createUser();
 
-        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
-        when(reservationRepository.existsByBookIdAndUserId(bookId, userId)).thenReturn(false);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        user.setId(userId);
+
+        when(bookRepository.findById(bookId))
+                .thenReturn(Optional.of(book));
+
+        when(reservationRepository.existsByBookIdAndUserId(bookId, userId))
+                .thenReturn(false);
+
+        when(userRepository.findById(userId))
+                .thenReturn(Optional.of(user));
+
+        when(reservationRepository.save(any(Reservation.class)))
+                .thenAnswer(invocation -> {
+                    Reservation reservation = invocation.getArgument(0);
+                    reservation.setId(reservationId);
+                    return reservation;
+                });
 
         reservationService.reserveBook(bookId, userId);
 
-        ArgumentCaptor<Reservation> reservationCaptor = ArgumentCaptor.forClass(Reservation.class);
-        ArgumentCaptor<Transaction> transactionCaptor = ArgumentCaptor.forClass(Transaction.class);
+        ArgumentCaptor<Reservation> reservationCaptor =
+                ArgumentCaptor.forClass(Reservation.class);
 
-        verify(reservationRepository).save(reservationCaptor.capture());
-        verify(transactionRepository).save(transactionCaptor.capture());
+        ArgumentCaptor<TransactionCreateRequest> requestCaptor =
+                ArgumentCaptor.forClass(TransactionCreateRequest.class);
+
+        verify(reservationRepository)
+                .save(reservationCaptor.capture());
+
+        verify(transactionServiceClient)
+                .createTransaction(requestCaptor.capture());
 
         Reservation savedReservation = reservationCaptor.getValue();
-        Transaction savedTransaction = transactionCaptor.getValue();
+        TransactionCreateRequest transactionRequest = requestCaptor.getValue();
 
         assertEquals(book, savedReservation.getBook());
         assertEquals(user, savedReservation.getUser());
-        assertEquals(book.getRentalPrice(), savedTransaction.getAmount());
-        assertEquals(TransactionStatus.SUCCESSFUL, savedTransaction.getStatus());
-        assertEquals(user, savedTransaction.getUser());
-        assertEquals(savedReservation, savedTransaction.getReservation());
+
+        assertEquals(userId, transactionRequest.getUserId());
+        assertEquals(reservationId, transactionRequest.getReservationId());
+        assertEquals(book.getRentalPrice(), transactionRequest.getAmount());
     }
 
     @Test
@@ -95,7 +116,8 @@ class ReservationServiceTest {
         UUID bookId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
 
-        when(bookRepository.findById(bookId)).thenReturn(Optional.empty());
+        when(bookRepository.findById(bookId))
+                .thenReturn(Optional.empty());
 
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
@@ -110,16 +132,21 @@ class ReservationServiceTest {
         UUID bookId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
 
-        Book book = createBook().setStatus(BookStatus.INACTIVE);
+        Book book = createBook()
+                .setStatus(BookStatus.INACTIVE);
 
-        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
+        when(bookRepository.findById(bookId))
+                .thenReturn(Optional.of(book));
 
         IllegalStateException exception = assertThrows(
                 IllegalStateException.class,
                 () -> reservationService.reserveBook(bookId, userId)
         );
 
-        assertEquals("Book is not available for reservation", exception.getMessage());
+        assertEquals(
+                "Book is not available for reservation",
+                exception.getMessage()
+        );
     }
 
     @Test
@@ -129,15 +156,21 @@ class ReservationServiceTest {
 
         Book book = createBook();
 
-        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
-        when(reservationRepository.existsByBookIdAndUserId(bookId, userId)).thenReturn(true);
+        when(bookRepository.findById(bookId))
+                .thenReturn(Optional.of(book));
+
+        when(reservationRepository.existsByBookIdAndUserId(bookId, userId))
+                .thenReturn(true);
 
         IllegalStateException exception = assertThrows(
                 IllegalStateException.class,
                 () -> reservationService.reserveBook(bookId, userId)
         );
 
-        assertEquals("You have already reserved this book", exception.getMessage());
+        assertEquals(
+                "You have already reserved this book",
+                exception.getMessage()
+        );
     }
 
     private Book createBook() {

@@ -1,5 +1,6 @@
 package bg.softuni.booknestadvanced.config;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -16,6 +17,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bg.softuni.booknestadvanced.client.TransactionServiceClient;
+import bg.softuni.booknestadvanced.model.dto.TransactionResponse;
+import org.springframework.boot.test.mock.mockito.MockBean;
+
+import java.util.List;
+
+import static org.mockito.Mockito.when;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -23,6 +32,15 @@ class SecurityConfigTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockBean
+    private TransactionServiceClient transactionServiceClient;
+
+    @BeforeEach
+    void setUp() {
+        when(transactionServiceClient.getAllTransactions())
+                .thenReturn(List.of());
+    }
 
     @Test
     void homePageShouldBeAccessibleForAnonymousUser() throws Exception {

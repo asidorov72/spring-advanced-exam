@@ -8,6 +8,7 @@
 * Spring MVC
 * Spring Data JPA
 * Spring Security
+* Spring RestClient
 * Hibernate ORM
 * Bean Validation
 
@@ -21,11 +22,20 @@
 ### Database
 
 * MySQL 8
+* Separate databases for the main application and Transaction Service
+
+### Architecture
+
+* Microservice-based architecture
+* REST communication between services
+* DTO-based JSON communication
+* Dedicated BookNest Transactions Service
 
 ### DevOps
 
 * Docker
 * Docker Compose
+* Shared Docker network
 * Spring Profiles (`dev`, `prod`, `test`)
 * Environment-based Configuration (`.env`)
 
@@ -40,6 +50,50 @@
 ### Build Tool
 
 * Maven
+
+---
+
+## Microservice Architecture
+
+Transaction management is extracted into a dedicated Spring Boot microservice.
+
+The main BookNest application is responsible for:
+
+* Authentication and authorization
+* User management
+* Book management
+* Reservation management
+* Administration area
+* User interface
+
+The BookNest Transactions Service is responsible for:
+
+* Transaction creation
+* Transaction storage
+* Transaction retrieval
+* Transaction deletion
+* Transaction validation
+* Transaction audit history
+
+The applications communicate through REST using Spring `RestClient`.
+
+### BookNest Transactions Service
+
+Repository:
+
+https://github.com/asidorov72/spring-advanced-exam-svc
+
+Local service URL:
+
+```text
+http://localhost:8099
+```
+
+REST API base URL:
+
+```text
+http://localhost:8099/api/transactions
+```
 
 ---
 
@@ -93,7 +147,8 @@ The application supports multiple runtime environments through Spring Profiles.
 ### Development
 
 * `application-dev.properties`
-* Local MySQL database
+* Local MySQL databases
+* Transaction Service available at `http://localhost:8099`
 * Configuration loaded from `.env`
 
 ### Production
@@ -101,12 +156,14 @@ The application supports multiple runtime environments through Spring Profiles.
 * `application-prod.properties`
 * Docker deployment
 * Database connection through `host.docker.internal`
+* Communication with the Transaction Service through the shared Docker network
 
 ### Testing
 
 * `application-test.properties`
 * Isolated test configuration
 * Spring Security integration tests
+* Mocked Transaction Service client in application integration tests
 
 ---
 
@@ -120,10 +177,18 @@ docker compose up --build
 
 Docker deployment includes:
 
-* Spring Boot application container
-* Production Spring profile
+* BookNest Advanced application container
+* BookNest Transactions Service container
+* Production Spring profiles
 * Environment variables loaded from `.env`
-* External shared Docker network
+* Shared Docker network
+
+The services are available at:
+
+```text
+BookNest Advanced:              http://localhost:8098
+BookNest Transactions Service:  http://localhost:8099
+```
 
 ---
 
@@ -133,10 +198,33 @@ Docker deployment includes:
 * Multiple users can reserve the same book.
 * A user cannot reserve the same book more than once.
 * Only authenticated users can create reservations.
-* Every reservation automatically creates a transaction.
+* Every reservation automatically sends a transaction request to the BookNest Transactions Service.
+* The reservation is stored in the main BookNest database.
+* The related transaction is stored in the dedicated transactions database.
 * Transactions simulate payments and provide an audit trail.
 * Transaction records are read-only.
+* Deleting a reservation also deletes its related transaction through the Transaction Service API.
 * Only users with the ADMIN role can access the administration area.
+
+---
+
+## Transaction Service API
+
+The BookNest Transactions Service exposes the following endpoints:
+
+```text
+POST   /api/transactions
+GET    /api/transactions
+GET    /api/transactions/{id}
+DELETE /api/transactions/reservation/{reservationId}
+```
+
+The main application uses these endpoints to:
+
+* Create a transaction after a successful reservation
+* Display transactions in the administration area
+* Retrieve the transaction count for the administration dashboard
+* Delete a transaction when its reservation is deleted
 
 ---
 
@@ -166,6 +254,7 @@ The project includes unit and integration tests covering:
 
 * BookService
 * ReservationService
+* Transaction Service client interaction
 * Spring Security configuration
 * Authentication rules
 * Authorization rules
@@ -196,16 +285,22 @@ Implemented:
 * User management
 * Book management
 * Reservation management
+* Dedicated transaction microservice
+* REST communication through Spring `RestClient`
+* Separate transaction database
 * Automatic transaction creation
+* Transaction retrieval and deletion
 * Administration area
 * Contact module with Mailtrap integration
 * Docker support
+* Shared Docker network
 * Spring Profiles
 * Environment-based configuration
 * Automated testing
 
-**Status:** Production-ready monolithic application.
+**Status:** Fully functional microservice-based application.
 
-### Next Planned Improvement
+The solution consists of two Spring Boot applications:
 
-Extract transaction management into a dedicated **BookNest Transactions Service** (`booknest-transactions-service`) microservice.
+* **BookNest Advanced** — main web application
+* **BookNest Transactions Service** — dedicated transaction microservice

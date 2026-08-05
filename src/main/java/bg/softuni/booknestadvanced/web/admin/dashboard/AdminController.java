@@ -1,8 +1,8 @@
 package bg.softuni.booknestadvanced.web.admin.dashboard;
 
+import bg.softuni.booknestadvanced.client.TransactionServiceClient;
 import bg.softuni.booknestadvanced.service.BookService;
 import bg.softuni.booknestadvanced.service.ReservationService;
-import bg.softuni.booknestadvanced.service.TransactionService;
 import bg.softuni.booknestadvanced.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,13 +16,18 @@ public class AdminController {
     private final UserService userService;
     private final BookService bookService;
     private final ReservationService reservationService;
-    private final TransactionService transactionService;
+    private final TransactionServiceClient transactionServiceClient;
 
-    public AdminController(UserService userService, BookService bookService, ReservationService reservationService, TransactionService transactionService) {
+    public AdminController(
+            UserService userService,
+            BookService bookService,
+            ReservationService reservationService,
+            TransactionServiceClient transactionServiceClient
+    ) {
         this.userService = userService;
         this.bookService = bookService;
         this.reservationService = reservationService;
-        this.transactionService = transactionService;
+        this.transactionServiceClient = transactionServiceClient;
     }
 
     @GetMapping
@@ -34,7 +39,10 @@ public class AdminController {
         mv.addObject("usersCount", userService.getUsersCount());
         mv.addObject("booksCount", bookService.getBooksCount());
         mv.addObject("reservationsCount", reservationService.getReservationsCount());
-        mv.addObject("transactionsCount", transactionService.getTransactionsCount());
+        mv.addObject(
+                "transactionsCount",
+                transactionServiceClient.getAllTransactions().size()
+        );
 
         return mv;
     }

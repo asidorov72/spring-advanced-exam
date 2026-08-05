@@ -25,8 +25,8 @@
                 <thead>
                 <tr>
                     <th>ID</th>
-                    <th>USER</th>
-                    <th>BOOK</th>
+                    <th>USER ID</th>
+                    <th>RESERVATION ID</th>
                     <th>AMOUNT</th>
                     <th>STATUS</th>
                     <th>CREATED ON</th>
@@ -47,12 +47,12 @@
                         id
                     </td>
 
-                    <td th:text="${transaction.user.username}">
-                        user
+                    <td th:text="${transaction.userId}">
+                        user id
                     </td>
 
-                    <td th:text="${transaction.reservation.book.title}">
-                        book
+                    <td th:text="${transaction.reservationId}">
+                        reservation id
                     </td>
 
                     <td th:text="${'$ ' + transaction.amount}">
