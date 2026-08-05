@@ -1,0 +1,24 @@
+services:
+  booknest-advanced:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: booknest-advanced:0.0.1-SNAPSHOT
+    container_name: booknest-advanced
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    ports:
+      - "8098:8098"
+
+    networks:
+      - booknest-network
+
+networks:
+  booknest-network:
+    name: booknest-network
+    driver: bridge
