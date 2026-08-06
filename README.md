@@ -8,7 +8,7 @@
 * Spring MVC
 * Spring Data JPA
 * Spring Security
-* Spring RestClient
+* Spring Cloud OpenFeign
 * Hibernate ORM
 * Bean Validation
 * SLF4J / Logback
@@ -28,7 +28,7 @@
 ### Architecture
 
 * Microservice-based architecture
-* REST communication between services
+* REST communication between services using Spring Cloud OpenFeign
 * DTO-based JSON communication
 * Dedicated BookNest Transactions Service
 
@@ -76,7 +76,7 @@ The BookNest Transactions Service is responsible for:
 * Transaction validation
 * Transaction audit history
 
-The applications communicate through REST using Spring `RestClient`.
+The applications communicate through REST using Spring Cloud OpenFeign.
 
 ### BookNest Transactions Service
 
@@ -150,7 +150,7 @@ Implemented features:
 * Separate configuration for `dev`, `prod`, and `test` profiles
 * Unauthorized requests return HTTP 401 (Unauthorized)
 
-The BookNest Advanced application automatically includes the configured API key in all requests sent through the Spring `RestClient`.
+The BookNest Advanced application automatically includes the configured API key in all requests sent through the `TransactionFeignClient`.
 
 ---
 
@@ -189,7 +189,7 @@ Logging covers:
 * Book management
 * Reservation management
 * User management
-* REST communication with the BookNest Transactions Service
+* OpenFeign communication with the BookNest Transactions Service
 * Transaction Service communication failures
 * Global exception handling
 
@@ -223,7 +223,7 @@ The application supports multiple runtime environments through Spring Profiles.
 * Isolated test configuration
 * Spring Security integration tests
 * Mocked Transaction Service client in application integration tests
-* TransactionServiceClient tests
+* TransactionFeignClient integration tests
 
 ---
 
@@ -279,7 +279,7 @@ GET    /api/transactions/{id}
 DELETE /api/transactions/reservation/{reservationId}
 ```
 
-The main application uses these endpoints to:
+The main application accesses these endpoints through Spring Cloud OpenFeign to:
 
 * Create a transaction after a successful reservation
 * Display transactions in the administration area
@@ -315,7 +315,7 @@ Role: USER
 The project includes unit and integration tests covering:
 
 * Book and reservation services
-* Transaction Service REST client
+* Transaction Service OpenFeign client
 * Transaction management
 * Spring Security configuration
 * Authentication
@@ -330,7 +330,7 @@ The project includes unit and integration tests covering:
 Current result:
 
 ```text
-Tests run: 23
+Tests run: 26
 Failures: 0
 Errors: 0
 Skipped: 0
@@ -351,8 +351,8 @@ Implemented:
 * Dedicated transaction microservice
 * X-API-KEY authentication between microservices
 * Transaction Management controller tests
-* Transaction Service client tests
-* REST communication through Spring `RestClient`
+* Transaction Service OpenFeign client tests
+* REST communication through Spring Cloud OpenFeign
 * Separate transaction database
 * Automatic transaction creation
 * Transaction retrieval and deletion

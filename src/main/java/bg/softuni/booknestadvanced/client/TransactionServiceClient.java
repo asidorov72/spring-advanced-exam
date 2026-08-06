@@ -5,11 +5,7 @@ import bg.softuni.booknestadvanced.model.dto.TransactionCreateRequest;
 import bg.softuni.booknestadvanced.model.dto.TransactionResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 import java.util.UUID;
@@ -20,19 +16,12 @@ public class TransactionServiceClient {
     private static final Logger LOGGER =
             LoggerFactory.getLogger(TransactionServiceClient.class);
 
-    private static final String API_KEY_HEADER = "X-API-KEY";
-
-    private final RestClient restClient;
+    private final TransactionFeignClient transactionFeignClient;
 
     public TransactionServiceClient(
-            RestClient.Builder restClientBuilder,
-            @Value("${booknest.transactions.base-url}") String baseUrl,
-            @Value("${booknest.transactions.api-key}") String apiKey
+            TransactionFeignClient transactionFeignClient
     ) {
-        this.restClient = restClientBuilder
-                .baseUrl(baseUrl)
-                .defaultHeader(API_KEY_HEADER, apiKey)
-                .build();
+        this.transactionFeignClient = transactionFeignClient;
     }
 
     public void createTransaction(TransactionCreateRequest request) {
@@ -43,18 +32,15 @@ public class TransactionServiceClient {
         );
 
         try {
-            restClient.post()
-                    .uri("/api/transactions")
-                    .body(request)
-                    .retrieve()
-                    .toBodilessEntity();
+
+            transactionFeignClient.createTransaction(request);
 
             LOGGER.info(
                     "Transaction creation request for reservation {} completed successfully.",
                     request.getReservationId()
             );
 
-        } catch (RestClientException ex) {
+        } catch (Exception ex) {
 
             LOGGER.error(
                     "Failed to create transaction for reservation {}.",
@@ -77,20 +63,17 @@ public class TransactionServiceClient {
         );
 
         try {
-            restClient.delete()
-                    .uri(
-                            "/api/transactions/reservation/{reservationId}",
-                            reservationId
-                    )
-                    .retrieve()
-                    .toBodilessEntity();
+
+            transactionFeignClient.deleteTransactionByReservationId(
+                    reservationId
+            );
 
             LOGGER.info(
                     "Transaction deletion request for reservation {} completed successfully.",
                     reservationId
             );
 
-        } catch (RestClientException ex) {
+        } catch (Exception ex) {
 
             LOGGER.error(
                     "Failed to delete transaction for reservation {}.",
@@ -107,14 +90,14 @@ public class TransactionServiceClient {
 
     public List<TransactionResponse> getAllTransactions() {
 
-        LOGGER.info("Retrieving all transactions from Transaction Service.");
+        LOGGER.info(
+                "Retrieving all transactions from Transaction Service."
+        );
 
         try {
-            List<TransactionResponse> transactions = restClient.get()
-                    .uri("/api/transactions")
-                    .retrieve()
-                    .body(new ParameterizedTypeReference<>() {
-                    });
+
+            List<TransactionResponse> transactions =
+                    transactionFeignClient.getAllTransactions();
 
             LOGGER.info(
                     "Retrieved {} transactions from Transaction Service.",
@@ -123,7 +106,7 @@ public class TransactionServiceClient {
 
             return transactions;
 
-        } catch (RestClientException ex) {
+        } catch (Exception ex) {
 
             LOGGER.error(
                     "Failed to retrieve transactions from Transaction Service.",
