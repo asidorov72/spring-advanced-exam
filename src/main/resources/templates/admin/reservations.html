@@ -20,55 +20,94 @@
 
         <div class="admin-card">
 
-            <table class="admin-table">
+            <table class="admin-table sortable-table" id="reservations-table">
 
                 <thead>
                 <tr>
-                    <th>USER</th>
-                    <th>EMAIL</th>
-                    <th>BOOK</th>
-                    <th>AUTHOR</th>
-                    <th>RESERVED ON</th>
-                    <th>RETURN DATE</th>
-                    <th>ACTIONS</th>
+
+                    <th class="sortable" data-column="0" data-type="text">
+                        ID <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="1" data-type="text">
+                        USER <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="2" data-type="text">
+                        EMAIL <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="3" data-type="text">
+                        BOOK <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="4" data-type="text">
+                        AUTHOR <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="5" data-type="date">
+                        RESERVED ON <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="6" data-type="date">
+                        RETURN DATE <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th>
+                        ACTIONS
+                    </th>
+
                 </tr>
                 </thead>
 
                 <tbody>
 
                 <tr th:if="${#lists.isEmpty(reservations)}">
-                    <td colspan="7" class="empty-state">
+                    <td colspan="8" class="empty-state">
                         No reservations found.
                     </td>
                 </tr>
 
-                <tr th:each="reservation : ${reservations}">
+                <tr th:each="reservation : ${reservations}"
+                    data-reservation-row>
 
-                    <td th:text="${reservation.user.username}">
+                    <td th:text="${reservation.id}"
+                        th:attr="data-sort-value=${reservation.id}">
+                        id
+                    </td>
+
+                    <td th:text="${reservation.user.username}"
+                        th:attr="data-sort-value=${reservation.user.username}">
                         Username
                     </td>
 
-                    <td th:text="${reservation.user.email}">
+                    <td th:text="${reservation.user.email}"
+                        th:attr="data-sort-value=${reservation.user.email}">
                         Email
                     </td>
 
-                    <td th:text="${reservation.book.title}">
-                        Book Title
+                    <td th:text="${reservation.book.title}"
+                        th:attr="data-sort-value=${reservation.book.title}">
+                        Book
                     </td>
 
-                    <td th:text="${reservation.book.author}">
+                    <td th:text="${reservation.book.author}"
+                        th:attr="data-sort-value=${reservation.book.author}">
                         Author
                     </td>
 
-                    <td th:text="${#temporals.format(reservation.reservationDate, 'dd.MM.yyyy')}">
-                        19.06.2026
+                    <td th:text="${#temporals.format(reservation.reservationDate,'dd.MM.yyyy')}"
+                        th:attr="data-sort-value=${reservation.reservationDate}">
+                        Reserved
                     </td>
 
-                    <td th:text="${#temporals.format(reservation.returnDate, 'dd.MM.yyyy')}">
-                        03.07.2026
+                    <td th:text="${#temporals.format(reservation.returnDate,'dd.MM.yyyy')}"
+                        th:attr="data-sort-value=${reservation.returnDate}">
+                        Return
                     </td>
 
                     <td>
+
                         <div class="d-flex flex-column gap-1">
 
                             <a th:href="@{/admin/reservations/{id}/edit(id=${reservation.id})}"
@@ -83,6 +122,7 @@
                             </a>
 
                         </div>
+
                     </td>
 
                 </tr>
@@ -99,6 +139,24 @@
 
 <div th:replace="~{admin/fragments/footer :: footer}">
 </div>
+
+<style>
+
+    .sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .sortable:hover {
+        color: #8b6b3f;
+    }
+
+    .sort-arrow {
+        margin-left: 4px;
+        font-size: .8em;
+    }
+
+</style>
 
 </body>
 </html>

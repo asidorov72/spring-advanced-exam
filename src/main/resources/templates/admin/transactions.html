@@ -20,16 +20,35 @@
 
         <div class="admin-card">
 
-            <table class="admin-table">
+            <table class="admin-table sortable-table" id="transactions-table">
 
                 <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>USER</th>
-                    <th>RESERVATION ID</th>
-                    <th>AMOUNT</th>
-                    <th>STATUS</th>
-                    <th>CREATED ON</th>
+
+                    <th class="sortable" data-column="0" data-type="text">
+                        ID <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="1" data-type="text">
+                        USER <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="2" data-type="text">
+                        RESERVATION ID <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="3" data-type="number">
+                        AMOUNT <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="4" data-type="text">
+                        STATUS <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="5" data-type="date">
+                        CREATED ON <span class="sort-arrow">↕</span>
+                    </th>
+
                 </tr>
                 </thead>
 
@@ -43,23 +62,27 @@
 
                 <tr th:each="transaction : ${transactions}">
 
-                    <td th:text="${transaction.id}">
+                    <td th:text="${transaction.id}"
+                        th:attr="data-sort-value=${transaction.id}">
                         id
                     </td>
 
-                    <td th:text="${transaction.username}">
+                    <td th:text="${transaction.username}"
+                        th:attr="data-sort-value=${transaction.username}">
                         username
                     </td>
 
-                    <td th:text="${transaction.reservationId}">
+                    <td th:text="${transaction.reservationId}"
+                        th:attr="data-sort-value=${transaction.reservationId}">
                         reservation id
                     </td>
 
-                    <td th:text="${'$ ' + transaction.amount}">
-                        10.00
+                    <td th:text="${'$ ' + transaction.amount}"
+                        th:attr="data-sort-value=${transaction.amount}">
+                        $10.00
                     </td>
 
-                    <td>
+                    <td th:attr="data-sort-value=${transaction.status.name()}">
                         <span class="admin-status-badge"
                               th:classappend="${
                                   transaction.status.name() == 'SUCCESSFUL' ? ' status-active' :
@@ -71,7 +94,8 @@
                         </span>
                     </td>
 
-                    <td th:text="${#temporals.format(transaction.createdOn, 'dd.MM.yyyy HH:mm')}">
+                    <td th:text="${#temporals.format(transaction.createdOn,'dd.MM.yyyy HH:mm')}"
+                        th:attr="data-sort-value=${transaction.createdOn}">
                         19.06.2026 18:30
                     </td>
 
@@ -89,6 +113,24 @@
 
 <div th:replace="~{admin/fragments/footer :: footer}">
 </div>
+
+<style>
+
+    .sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .sortable:hover {
+        color: #8b6b3f;
+    }
+
+    .sort-arrow {
+        margin-left: 4px;
+        font-size: .8em;
+    }
+
+</style>
 
 </body>
 </html>
