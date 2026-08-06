@@ -15,6 +15,7 @@ public class TransactionResponse {
     private TransactionStatus status;
     private UUID userId;
     private UUID reservationId;
+    private String username;
 
     public UUID getId() {
         return id;

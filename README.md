@@ -138,6 +138,19 @@ Authentication and authorization are implemented using Spring Security.
 
 The previous custom `HttpSession` authentication mechanism and MVC authentication interceptor were replaced with Spring Security.
 
+### Transaction Service Authentication
+
+Communication between BookNest Advanced and the BookNest Transactions Service is secured using an API key.
+
+Implemented features:
+
+* API authentication through the `X-API-KEY` request header
+* API key loaded from environment variables
+* Separate configuration for `dev`, `prod`, and `test` profiles
+* Unauthorized requests return HTTP 401 (Unauthorized)
+
+The BookNest Advanced application automatically includes the configured API key in all requests sent through the Spring `RestClient`.
+
 ---
 
 ## Configuration
@@ -150,6 +163,7 @@ The application supports multiple runtime environments through Spring Profiles.
 * Local MySQL databases
 * Transaction Service available at `http://localhost:8099`
 * Configuration loaded from `.env`
+* Transaction Service API key loaded from `.env`
 
 ### Production
 
@@ -157,6 +171,7 @@ The application supports multiple runtime environments through Spring Profiles.
 * Docker deployment
 * Database connection through `host.docker.internal`
 * Communication with the Transaction Service through the shared Docker network
+* Transaction Service API key loaded from environment variables
 
 ### Testing
 
@@ -164,6 +179,7 @@ The application supports multiple runtime environments through Spring Profiles.
 * Isolated test configuration
 * Spring Security integration tests
 * Mocked Transaction Service client in application integration tests
+* TransactionServiceClient tests
 
 ---
 
@@ -226,6 +242,8 @@ The main application uses these endpoints to:
 * Retrieve the transaction count for the administration dashboard
 * Delete a transaction when its reservation is deleted
 
+All requests sent to the Transaction Service include the `X-API-KEY` request header for service-to-service authentication.
+
 ---
 
 ## Test Accounts
@@ -252,12 +270,12 @@ Role: USER
 
 The project includes unit and integration tests covering:
 
-* BookService
-* ReservationService
-* Transaction Service client interaction
+* Book and reservation services
+* Transaction Service REST client
+* Transaction management
 * Spring Security configuration
-* Authentication rules
-* Authorization rules
+* Authentication
+* Authorization
 * Anonymous access
 * Role-based access control
 * Logout
@@ -267,7 +285,7 @@ The project includes unit and integration tests covering:
 Current result:
 
 ```text
-Tests run: 17
+Tests run: 23
 Failures: 0
 Errors: 0
 Skipped: 0
@@ -286,6 +304,9 @@ Implemented:
 * Book management
 * Reservation management
 * Dedicated transaction microservice
+* X-API-KEY authentication between microservices
+* Transaction Management controller tests
+* Transaction Service client tests
 * REST communication through Spring `RestClient`
 * Separate transaction database
 * Automatic transaction creation

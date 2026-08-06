@@ -2,25 +2,29 @@ package bg.softuni.booknestadvanced.client;
 
 import bg.softuni.booknestadvanced.model.dto.TransactionCreateRequest;
 import bg.softuni.booknestadvanced.model.dto.TransactionResponse;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-import java.util.UUID;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 public class TransactionServiceClient {
+
+    private static final String API_KEY_HEADER = "X-API-KEY";
 
     private final RestClient restClient;
 
     public TransactionServiceClient(
             RestClient.Builder restClientBuilder,
-            @Value("${booknest.transactions.base-url}") String baseUrl
+            @Value("${booknest.transactions.base-url}") String baseUrl,
+            @Value("${booknest.transactions.api-key}") String apiKey
     ) {
         this.restClient = restClientBuilder
                 .baseUrl(baseUrl)
+                .defaultHeader(API_KEY_HEADER, apiKey)
                 .build();
     }
 
@@ -46,6 +50,7 @@ public class TransactionServiceClient {
         return restClient.get()
                 .uri("/api/transactions")
                 .retrieve()
-                .body(new ParameterizedTypeReference<>() {});
+                .body(new ParameterizedTypeReference<>() {
+                });
     }
 }
