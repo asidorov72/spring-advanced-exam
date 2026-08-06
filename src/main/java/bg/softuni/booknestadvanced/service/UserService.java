@@ -16,6 +16,10 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.Collection;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService implements UserDetailsService {
@@ -108,5 +112,14 @@ public class UserService implements UserDetailsService {
 
     public long getUsersCount() {
         return userRepository.count();
+    }
+
+    public Map<UUID, String> getUsernamesByIds(Collection<UUID> userIds) {
+        return userRepository.findAllById(userIds)
+                .stream()
+                .collect(Collectors.toMap(
+                        User::getId,
+                        User::getUsername
+                ));
     }
 }
