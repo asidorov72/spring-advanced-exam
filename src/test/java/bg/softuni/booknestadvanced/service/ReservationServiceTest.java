@@ -1,6 +1,9 @@
 package bg.softuni.booknestadvanced.service;
 
 import bg.softuni.booknestadvanced.client.TransactionServiceClient;
+import bg.softuni.booknestadvanced.exception.BookAlreadyReservedException;
+import bg.softuni.booknestadvanced.exception.BookNotAvailableException;
+import bg.softuni.booknestadvanced.exception.BookNotFoundException;
 import bg.softuni.booknestadvanced.mapper.ReservationMapper;
 import bg.softuni.booknestadvanced.model.dto.TransactionCreateRequest;
 import bg.softuni.booknestadvanced.model.entity.Book;
@@ -119,12 +122,17 @@ class ReservationServiceTest {
         when(bookRepository.findById(bookId))
                 .thenReturn(Optional.empty());
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
+        BookNotFoundException exception = assertThrows(
+                BookNotFoundException.class,
                 () -> reservationService.reserveBook(bookId, userId)
         );
 
-        assertEquals("Book not found", exception.getMessage());
+        assertEquals(
+                "Book with id '%s' was not found.".formatted(bookId),
+                exception.getMessage()
+        );
+
+        verify(bookRepository).findById(bookId);
     }
 
     @Test
@@ -138,15 +146,18 @@ class ReservationServiceTest {
         when(bookRepository.findById(bookId))
                 .thenReturn(Optional.of(book));
 
-        IllegalStateException exception = assertThrows(
-                IllegalStateException.class,
+        BookNotAvailableException exception = assertThrows(
+                BookNotAvailableException.class,
                 () -> reservationService.reserveBook(bookId, userId)
         );
 
         assertEquals(
-                "Book is not available for reservation",
+                "Book with id '%s' is not available for reservation."
+                        .formatted(bookId),
                 exception.getMessage()
         );
+
+        verify(bookRepository).findById(bookId);
     }
 
     @Test
@@ -162,15 +173,20 @@ class ReservationServiceTest {
         when(reservationRepository.existsByBookIdAndUserId(bookId, userId))
                 .thenReturn(true);
 
-        IllegalStateException exception = assertThrows(
-                IllegalStateException.class,
+        BookAlreadyReservedException exception = assertThrows(
+                BookAlreadyReservedException.class,
                 () -> reservationService.reserveBook(bookId, userId)
         );
 
         assertEquals(
-                "You have already reserved this book",
+                "User with id '%s' has already reserved book with id '%s'."
+                        .formatted(userId, bookId),
                 exception.getMessage()
         );
+
+        verify(bookRepository).findById(bookId);
+        verify(reservationRepository)
+                .existsByBookIdAndUserId(bookId, userId);
     }
 
     private Book createBook() {

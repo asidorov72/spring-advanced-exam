@@ -1,5 +1,6 @@
 package bg.softuni.booknestadvanced.service;
 
+import bg.softuni.booknestadvanced.exception.BookNotFoundException;
 import bg.softuni.booknestadvanced.mapper.BookMapper;
 import bg.softuni.booknestadvanced.model.dto.BookDto;
 import bg.softuni.booknestadvanced.model.entity.Book;
@@ -104,12 +105,15 @@ class BookServiceTest {
         when(bookRepository.findById(bookId))
                 .thenReturn(Optional.empty());
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
+        BookNotFoundException exception = assertThrows(
+                BookNotFoundException.class,
                 () -> bookService.getBookById(bookId)
         );
 
-        assertEquals("Book not found", exception.getMessage());
+        assertEquals(
+                "Book with id '%s' was not found.".formatted(bookId),
+                exception.getMessage()
+        );
 
         verify(bookRepository).findById(bookId);
     }
@@ -117,6 +121,13 @@ class BookServiceTest {
     @Test
     void createBookShouldSaveBook() {
         BookEditRequest request = createBookEditRequest();
+
+        when(bookRepository.save(any(Book.class)))
+                .thenAnswer(invocation -> {
+                    Book book = invocation.getArgument(0);
+                    book.setId(UUID.randomUUID());
+                    return book;
+                });
 
         bookService.createBook(request);
 
