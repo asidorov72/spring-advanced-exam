@@ -1,132 +1,125 @@
 package bg.softuni.booknestadvanced.client;
 
+import bg.softuni.booknestadvanced.exception.TransactionServiceException;
 import bg.softuni.booknestadvanced.model.dto.TransactionCreateRequest;
 import bg.softuni.booknestadvanced.model.dto.TransactionResponse;
 import bg.softuni.booknestadvanced.model.enums.TransactionStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestClient;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withNoContent;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class TransactionServiceClientTest {
 
-    private static final String BASE_URL = "http://localhost:8099";
-    private static final String API_KEY_HEADER = "X-API-KEY";
-    private static final String API_KEY = "test-api-key";
+    @Mock
+    private TransactionFeignClient transactionFeignClient;
 
-    private MockRestServiceServer mockServer;
     private TransactionServiceClient transactionServiceClient;
 
     @BeforeEach
     void setUp() {
-        RestClient.Builder restClientBuilder = RestClient.builder();
+        transactionServiceClient =
+                new TransactionServiceClient(transactionFeignClient);
+    }
 
-        mockServer = MockRestServiceServer
-                .bindTo(restClientBuilder)
-                .build();
+    @Test
+    void getAllTransactionsShouldReturnTransactions() {
 
-        transactionServiceClient = new TransactionServiceClient(
-                restClientBuilder,
-                BASE_URL,
-                API_KEY
+        TransactionResponse response = new TransactionResponse()
+                .setId(UUID.randomUUID())
+                .setUserId(UUID.randomUUID())
+                .setReservationId(UUID.randomUUID())
+                .setAmount(BigDecimal.valueOf(6.99))
+                .setStatus(TransactionStatus.SUCCESSFUL);
+
+        when(transactionFeignClient.getAllTransactions())
+                .thenReturn(List.of(response));
+
+        List<TransactionResponse> result =
+                transactionServiceClient.getAllTransactions();
+
+        assertEquals(1, result.size());
+        assertEquals(response.getId(), result.get(0).getId());
+
+        verify(transactionFeignClient).getAllTransactions();
+    }
+
+    @Test
+    void createTransactionShouldCallFeignClient() {
+
+        TransactionCreateRequest request = new TransactionCreateRequest()
+                .setUserId(UUID.randomUUID())
+                .setReservationId(UUID.randomUUID())
+                .setAmount(BigDecimal.TEN);
+
+        transactionServiceClient.createTransaction(request);
+
+        verify(transactionFeignClient).createTransaction(request);
+    }
+
+    @Test
+    void deleteTransactionShouldCallFeignClient() {
+
+        UUID reservationId = UUID.randomUUID();
+
+        transactionServiceClient.deleteTransactionByReservationId(reservationId);
+
+        verify(transactionFeignClient)
+                .deleteTransactionByReservationId(reservationId);
+    }
+
+    @Test
+    void getAllTransactionsShouldThrowTransactionServiceException() {
+
+        when(transactionFeignClient.getAllTransactions())
+                .thenThrow(new RuntimeException("Service unavailable"));
+
+        assertThrows(
+                TransactionServiceException.class,
+                () -> transactionServiceClient.getAllTransactions()
         );
     }
 
     @Test
-    void getAllTransactionsShouldSendApiKeyAndReturnTransactions() {
-        UUID transactionId = UUID.randomUUID();
-        UUID userId = UUID.randomUUID();
-        UUID reservationId = UUID.randomUUID();
-
-        String responseBody = """
-                [
-                  {
-                    "id": "%s",
-                    "amount": 6.99,
-                    "status": "SUCCESSFUL",
-                    "userId": "%s",
-                    "reservationId": "%s"
-                  }
-                ]
-                """.formatted(transactionId, userId, reservationId);
-
-        mockServer.expect(requestTo(BASE_URL + "/api/transactions"))
-                .andExpect(method(HttpMethod.GET))
-                .andExpect(header(API_KEY_HEADER, API_KEY))
-                .andRespond(withSuccess(responseBody, MediaType.APPLICATION_JSON));
-
-        List<TransactionResponse> transactions =
-                transactionServiceClient.getAllTransactions();
-
-        assertEquals(1, transactions.size());
-        assertEquals(transactionId, transactions.get(0).getId());
-        assertEquals(userId, transactions.get(0).getUserId());
-        assertEquals(reservationId, transactions.get(0).getReservationId());
-        assertEquals(BigDecimal.valueOf(6.99), transactions.get(0).getAmount());
-        assertEquals(TransactionStatus.SUCCESSFUL, transactions.get(0).getStatus());
-
-        mockServer.verify();
-    }
-
-    @Test
-    void createTransactionShouldSendApiKeyAndRequestBody() {
-        UUID userId = UUID.randomUUID();
-        UUID reservationId = UUID.randomUUID();
+    void createTransactionShouldThrowTransactionServiceException() {
 
         TransactionCreateRequest request = new TransactionCreateRequest()
-                .setUserId(userId)
-                .setReservationId(reservationId)
-                .setAmount(BigDecimal.valueOf(6.99));
+                .setUserId(UUID.randomUUID())
+                .setReservationId(UUID.randomUUID())
+                .setAmount(BigDecimal.ONE);
 
-        mockServer.expect(requestTo(BASE_URL + "/api/transactions"))
-                .andExpect(method(HttpMethod.POST))
-                .andExpect(header(API_KEY_HEADER, API_KEY))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(content().json("""
-                        {
-                          "userId": "%s",
-                          "reservationId": "%s",
-                          "amount": 6.99
-                        }
-                        """.formatted(userId, reservationId)))
-                .andRespond(withSuccess());
+        doThrow(new RuntimeException("Service unavailable"))
+                .when(transactionFeignClient)
+                .createTransaction(request);
 
-        transactionServiceClient.createTransaction(request);
-
-        mockServer.verify();
+        assertThrows(
+                TransactionServiceException.class,
+                () -> transactionServiceClient.createTransaction(request)
+        );
     }
 
     @Test
-    void deleteTransactionShouldSendApiKeyAndReservationId() {
+    void deleteTransactionShouldThrowTransactionServiceException() {
+
         UUID reservationId = UUID.randomUUID();
 
-        mockServer.expect(requestTo(
-                        BASE_URL
-                                + "/api/transactions/reservation/"
-                                + reservationId
-                ))
-                .andExpect(method(HttpMethod.DELETE))
-                .andExpect(header(API_KEY_HEADER, API_KEY))
-                .andRespond(withNoContent());
-
-        transactionServiceClient
+        doThrow(new RuntimeException("Service unavailable"))
+                .when(transactionFeignClient)
                 .deleteTransactionByReservationId(reservationId);
 
-        mockServer.verify();
+        assertThrows(
+                TransactionServiceException.class,
+                () -> transactionServiceClient.deleteTransactionByReservationId(reservationId)
+        );
     }
 }
