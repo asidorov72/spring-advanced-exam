@@ -11,6 +11,7 @@
 * Spring RestClient
 * Hibernate ORM
 * Bean Validation
+* SLF4J / Logback
 
 ### Frontend
 
@@ -153,6 +154,49 @@ The BookNest Advanced application automatically includes the configured API key 
 
 ---
 
+## Exception Handling and Logging
+
+The application uses centralized exception handling together with custom runtime exceptions.
+
+Implemented custom exceptions:
+
+* `BookNotFoundException`
+* `BookNotAvailableException`
+* `BookAlreadyReservedException`
+* `ReservationNotFoundException`
+* `UserNotFoundException`
+* `UserAlreadyExistsException`
+* `TransactionServiceException`
+
+All application exceptions are processed by a centralized `GlobalExceptionHandler`, which renders a common `errors.html` page.
+
+The error page displays:
+
+* HTTP status code
+* HTTP error
+* Exception message
+
+Handled HTTP statuses include:
+
+* `404 Not Found`
+* `409 Conflict`
+* `502 Bad Gateway`
+
+Application logging is implemented using SLF4J / Logback.
+
+Logging covers:
+
+* Book management
+* Reservation management
+* User management
+* REST communication with the BookNest Transactions Service
+* Transaction Service communication failures
+* Global exception handling
+
+Sensitive information such as passwords and API keys is never written to the application logs.
+
+---
+
 ## Configuration
 
 The application supports multiple runtime environments through Spring Profiles.
@@ -280,6 +324,7 @@ The project includes unit and integration tests covering:
 * Role-based access control
 * Logout
 * Protected endpoints
+* Custom exception handling
 * Application context loading
 
 Current result:
@@ -311,6 +356,10 @@ Implemented:
 * Separate transaction database
 * Automatic transaction creation
 * Transaction retrieval and deletion
+* Centralized exception handling
+* Custom runtime exceptions
+* Dynamic error page
+* Application logging
 * Administration area
 * Contact module with Mailtrap integration
 * Docker support

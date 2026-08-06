@@ -1,5 +1,6 @@
 package bg.softuni.booknestadvanced.service;
 
+import bg.softuni.booknestadvanced.exception.*;
 import bg.softuni.booknestadvanced.mapper.ReservationMapper;
 import bg.softuni.booknestadvanced.model.dto.ReservationDto;
 import bg.softuni.booknestadvanced.model.dto.ReservationEditRequest;
@@ -13,6 +14,8 @@ import bg.softuni.booknestadvanced.repository.BookRepository;
 import bg.softuni.booknestadvanced.repository.ReservationRepository;
 import bg.softuni.booknestadvanced.repository.UserRepository;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -21,6 +24,9 @@ import java.util.UUID;
 
 @Service
 public class ReservationService {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(ReservationService.class);
 
     private final ReservationRepository reservationRepository;
     private final TransactionServiceClient transactionServiceClient;
@@ -42,19 +48,55 @@ public class ReservationService {
 
     @Transactional
     public void reserveBook(UUID bookId, UUID userId) {
+
+        LOGGER.info(
+                "Creating reservation for book {} and user {}.",
+                bookId,
+                userId
+        );
+
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new IllegalArgumentException("Book not found"));
+                .orElseThrow(() ->
+                        new BookNotFoundException(
+                                "Book with id '%s' was not found."
+                                        .formatted(bookId)
+                        )
+                );
 
         if (book.getStatus() != BookStatus.ACTIVE) {
-            throw new IllegalStateException("Book is not available for reservation");
+            LOGGER.warn(
+                    "Book {} is not available for reservation. Current status: {}.",
+                    bookId,
+                    book.getStatus()
+            );
+
+            throw new BookNotAvailableException(
+                    "Book with id '%s' is not available for reservation."
+                            .formatted(bookId)
+            );
         }
 
         if (reservationRepository.existsByBookIdAndUserId(bookId, userId)) {
-            throw new IllegalStateException("You have already reserved this book");
+
+            LOGGER.warn(
+                    "User {} has already reserved book {}.",
+                    userId,
+                    bookId
+            );
+
+            throw new BookAlreadyReservedException(
+                    "User with id '%s' has already reserved book with id '%s'."
+                            .formatted(userId, bookId)
+            );
         }
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() ->
+                        new UserNotFoundException(
+                                "User with id '%s' was not found."
+                                        .formatted(userId)
+                        )
+                );
 
         Reservation reservation = new Reservation()
                 .setUser(user)
@@ -70,6 +112,13 @@ public class ReservationService {
                 .setAmount(book.getRentalPrice());
 
         transactionServiceClient.createTransaction(request);
+
+        LOGGER.info(
+                "Reservation {} successfully created for book {} and user {}.",
+                reservation.getId(),
+                bookId,
+                userId
+        );
     }
 
     public boolean isReservedByCurrentUser(UUID bookId, UUID userId) {
@@ -94,7 +143,12 @@ public class ReservationService {
 
     public Reservation getReservationById(UUID id) {
         return reservationRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Reservation not found"));
+                .orElseThrow(() ->
+                        new ReservationNotFoundException(
+                                "Reservation with id '%s' was not found."
+                                        .formatted(id)
+                        )
+                );
     }
 
     public void updateReservation(UUID id, ReservationEditRequest request) {
@@ -109,8 +163,24 @@ public class ReservationService {
 
     @Transactional
     public void deleteReservation(UUID id) {
-        transactionServiceClient.deleteTransactionByReservationId(id);
-        reservationRepository.deleteById(id);
+
+        LOGGER.info(
+                "Deleting reservation {}.",
+                id
+        );
+
+        Reservation reservation = getReservationById(id);
+
+        transactionServiceClient.deleteTransactionByReservationId(
+                reservation.getId()
+        );
+
+        reservationRepository.delete(reservation);
+
+        LOGGER.info(
+                "Reservation {} successfully deleted.",
+                id
+        );
     }
 
     public long getReservationsCount() {

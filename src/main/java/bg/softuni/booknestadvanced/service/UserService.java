@@ -1,5 +1,6 @@
 package bg.softuni.booknestadvanced.service;
 
+import bg.softuni.booknestadvanced.exception.UserNotFoundException;
 import bg.softuni.booknestadvanced.mapper.UserMapper;
 import bg.softuni.booknestadvanced.model.dto.UserDto;
 import bg.softuni.booknestadvanced.model.dto.UserEditRequest;
@@ -8,21 +9,25 @@ import bg.softuni.booknestadvanced.model.entity.User;
 import bg.softuni.booknestadvanced.model.enums.UserRole;
 import bg.softuni.booknestadvanced.model.security.BookNestUserDetails;
 import bg.softuni.booknestadvanced.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.UUID;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 public class UserService implements UserDetailsService {
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -41,12 +46,23 @@ public class UserService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) {
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() ->
-                        new UsernameNotFoundException(
-                                "User with username '%s' was not found."
-                                        .formatted(username)
-                        )
-                );
+                .orElseThrow(() -> {
+
+                    LOGGER.warn(
+                            "Authentication failed because user '{}' was not found.",
+                            username
+                    );
+
+                    return new UsernameNotFoundException(
+                            "User with username '%s' was not found."
+                                    .formatted(username)
+                    );
+                });
+
+        LOGGER.debug(
+                "User '{}' was loaded for authentication.",
+                username
+        );
 
         return new BookNestUserDetails(
                 user.getId(),
@@ -57,15 +73,39 @@ public class UserService implements UserDetailsService {
     }
 
     public boolean register(UserRegisterRequest request) {
+
+        LOGGER.info(
+                "Registering user '{}'.",
+                request.getUsername()
+        );
+
         if (!request.getPassword().equals(request.getConfirmPassword())) {
+
+            LOGGER.warn(
+                    "Registration failed for user '{}': passwords do not match.",
+                    request.getUsername()
+            );
+
             return false;
         }
 
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+
+            LOGGER.warn(
+                    "Registration failed: username '{}' already exists.",
+                    request.getUsername()
+            );
+
             return false;
         }
 
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
+
+            LOGGER.warn(
+                    "Registration failed: email '{}' already exists.",
+                    request.getEmail()
+            );
+
             return false;
         }
 
@@ -75,7 +115,13 @@ public class UserService implements UserDetailsService {
                 .setPassword(passwordEncoder.encode(request.getPassword()))
                 .setRole(UserRole.USER);
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        LOGGER.info(
+                "User '{}' with id {} successfully registered.",
+                savedUser.getUsername(),
+                savedUser.getId()
+        );
 
         return true;
     }
@@ -89,18 +135,42 @@ public class UserService implements UserDetailsService {
 
     public UserDto getUserById(UUID id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("User not found")
-                );
+                .orElseThrow(() -> {
+
+                    LOGGER.warn(
+                            "User with id {} was not found.",
+                            id
+                    );
+
+                    return new UserNotFoundException(
+                            "User with id '%s' was not found."
+                                    .formatted(id)
+                    );
+                });
 
         return userMapper.toDto(user);
     }
 
     public void updateUser(UUID id, UserEditRequest request) {
+
+        LOGGER.info(
+                "Updating user with id {}.",
+                id
+        );
+
         User user = userRepository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("User not found")
-                );
+                .orElseThrow(() -> {
+
+                    LOGGER.warn(
+                            "User with id {} was not found during update.",
+                            id
+                    );
+
+                    return new UserNotFoundException(
+                            "User with id '%s' was not found."
+                                    .formatted(id)
+                    );
+                });
 
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
@@ -108,6 +178,11 @@ public class UserService implements UserDetailsService {
         user.setRole(request.getRole());
 
         userRepository.save(user);
+
+        LOGGER.info(
+                "User with id {} successfully updated.",
+                id
+        );
     }
 
     public long getUsersCount() {
