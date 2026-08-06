@@ -20,53 +20,98 @@
 
         <div class="admin-card">
 
-            <table class="admin-table">
+            <table class="admin-table sortable-table" id="users-table">
+
                 <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>USERNAME</th>
-                    <th>EMAIL</th>
-                    <th>FULL NAME</th>
-                    <th>ROLE</th>
-                    <th>CREATED ON</th>
-                    <th>ACTIONS</th>
+
+                    <th class="sortable" data-column="0" data-type="text">
+                        ID <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="1" data-type="text">
+                        USERNAME <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="2" data-type="text">
+                        EMAIL <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="3" data-type="text">
+                        FULL NAME <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="4" data-type="text">
+                        ROLE <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="5" data-type="date">
+                        CREATED ON <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th>
+                        ACTIONS
+                    </th>
+
                 </tr>
                 </thead>
 
                 <tbody>
+
                 <tr th:if="${#lists.isEmpty(users)}">
                     <td colspan="7" class="empty-state">
                         No users found.
                     </td>
                 </tr>
-                <tr th:each="user : ${users}">
-                    <td th:text="${user.id}">id</td>
-                    <td th:text="${user.username}">username</td>
-                    <td th:text="${user.email}">email</td>
 
-                    <td th:text="${user.fullName != '' ? user.fullName : 'Not specified'}">
+                <tr th:each="user : ${users}"
+                    data-user-row>
+
+                    <td th:text="${user.id}"
+                        th:attr="data-sort-value=${user.id}">
+                        id
+                    </td>
+
+                    <td th:text="${user.username}"
+                        th:attr="data-sort-value=${user.username}">
+                        username
+                    </td>
+
+                    <td th:text="${user.email}"
+                        th:attr="data-sort-value=${user.email}">
+                        email
+                    </td>
+
+                    <td th:text="${user.fullName != '' ? user.fullName : 'Not specified'}"
+                        th:attr="data-sort-value=${user.fullName != '' ? user.fullName : 'Not specified'}">
                         Full Name
                     </td>
 
-                    <td>
+                    <td th:attr="data-sort-value=${user.role.name()}">
                         <span class="admin-role-badge"
                               th:text="${user.role}">
                             USER
                         </span>
                     </td>
 
-                    <td th:text="${#temporals.format(user.createdOn, 'dd.MM.yyyy HH:mm')}">
+                    <td th:text="${#temporals.format(user.createdOn,'dd.MM.yyyy HH:mm')}"
+                        th:attr="data-sort-value=${user.createdOn}">
                         15.06.2026 14:30
                     </td>
 
                     <td>
+
                         <a th:href="@{/admin/users/{id}/edit(id=${user.id})}"
                            class="admin-action-btn">
                             Edit
                         </a>
+
                     </td>
+
                 </tr>
+
                 </tbody>
+
             </table>
 
         </div>
@@ -77,6 +122,24 @@
 
 <div th:replace="~{admin/fragments/footer :: footer}">
 </div>
+
+<style>
+
+    .sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .sortable:hover {
+        color: #8b6b3f;
+    }
+
+    .sort-arrow {
+        margin-left: 4px;
+        font-size: .8em;
+    }
+
+</style>
 
 </body>
 </html>

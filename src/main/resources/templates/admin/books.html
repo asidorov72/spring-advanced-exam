@@ -26,31 +26,69 @@
                     + Add a book
                 </a>
             </div>
-            <table class="admin-table">
+
+            <table class="admin-table sortable-table" id="books-table">
+
                 <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>COVER</th>
-                    <th>TITLE</th>
-                    <th>AUTHOR</th>
-                    <th>GENRE</th>
-                    <th>STATUS</th>
-                    <th>FEATURED</th>
-                    <th>YEAR</th>
-                    <th>CREATED ON</th>
-                    <th>ACTIONS</th>
+
+                    <th class="sortable" data-column="0" data-type="text">
+                        ID <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th>
+                        COVER
+                    </th>
+
+                    <th class="sortable" data-column="2" data-type="text">
+                        TITLE <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="3" data-type="text">
+                        AUTHOR <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="4" data-type="text">
+                        GENRE <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="5" data-type="text">
+                        STATUS <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="6" data-type="text">
+                        FEATURED <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="7" data-type="number">
+                        YEAR <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th class="sortable" data-column="8" data-type="date">
+                        CREATED ON <span class="sort-arrow">↕</span>
+                    </th>
+
+                    <th>
+                        ACTIONS
+                    </th>
+
                 </tr>
                 </thead>
 
                 <tbody>
+
                 <tr th:if="${#lists.isEmpty(books)}">
-                    <td colspan="8" class="empty-state">
+                    <td colspan="10" class="empty-state">
                         No books found.
                     </td>
                 </tr>
 
                 <tr th:each="book : ${books}">
-                    <td th:text="${book.id}">id</td>
+
+                    <td th:text="${book.id}"
+                        th:attr="data-sort-value=${book.id}">
+                        id
+                    </td>
 
                     <td>
                         <img th:src="${#strings.isEmpty(book.bookImage)
@@ -60,13 +98,23 @@
                              class="book-cover-thumb">
                     </td>
 
-                    <td th:text="${book.title}">Title</td>
+                    <td th:text="${book.title}"
+                        th:attr="data-sort-value=${book.title}">
+                        Title
+                    </td>
 
-                    <td th:text="${book.author}">Author</td>
+                    <td th:text="${book.author}"
+                        th:attr="data-sort-value=${book.author}">
+                        Author
+                    </td>
 
-                    <td th:text="${book.genre}">Genre</td>
+                    <td th:text="${book.genre}"
+                        th:attr="data-sort-value=${book.genre}">
+                        Genre
+                    </td>
 
-                    <td>
+                    <td th:attr="data-sort-value=${book.status.name()}">
+
                         <span class="admin-status-badge"
                               th:classappend="${
                                   book.status.name() == 'ACTIVE' ? ' status-active' :
@@ -76,36 +124,51 @@
                               th:text="${book.status}">
                             ACTIVE
                         </span>
+
                     </td>
 
-                    <td>
-                        <span th:if="${book.featured}" style="color:#2e7d32;font-size:18px;">
+                    <td th:attr="data-sort-value=${book.featured}">
+
+                        <span th:if="${book.featured}"
+                              style="color:#2e7d32;font-size:18px;">
                             ★
                         </span>
+
                         <span th:unless="${book.featured}">
                             —
                         </span>
+
                     </td>
 
-                    <td th:text="${book.releaseYear}">2024</td>
+                    <td th:text="${book.releaseYear}"
+                        th:attr="data-sort-value=${book.releaseYear}">
+                        2024
+                    </td>
 
-                    <td th:text="${#temporals.format(book.createdOn, 'dd.MM.yyyy HH:mm')}">
+                    <td th:text="${#temporals.format(book.createdOn,'dd.MM.yyyy HH:mm')}"
+                        th:attr="data-sort-value=${book.createdOn}">
                         15.06.2026 14:30
                     </td>
 
                     <td>
+
                         <a th:href="@{/admin/books/{id}/edit(id=${book.id})}"
                            class="admin-action-btn">
                             Edit
                         </a>
+
                         <a th:href="@{/admin/books/{id}/delete(id=${book.id})}"
                            class="admin-action-btn"
                            th:attr="onclick=|return confirm('Delete book: ${book.title}?');|">
                             Delete
                         </a>
+
                     </td>
+
                 </tr>
+
                 </tbody>
+
             </table>
 
         </div>
@@ -116,6 +179,24 @@
 
 <div th:replace="~{admin/fragments/footer :: footer}">
 </div>
+
+<style>
+
+    .sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .sortable:hover {
+        color: #8b6b3f;
+    }
+
+    .sort-arrow {
+        margin-left: 4px;
+        font-size: .8em;
+    }
+
+</style>
 
 </body>
 </html>
