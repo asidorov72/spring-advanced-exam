@@ -19,7 +19,7 @@ public class SecurityConfig {
                                 "/",
                                 "/login",
                                 "/register",
-                                "/404",
+                                "/error/403",
                                 "/about",
                                 "/contact",
                                 "/css/**",
@@ -62,7 +62,7 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .exceptionHandling(exception -> exception
-                        .accessDeniedPage("/404")
+                        .accessDeniedPage("/error/403")
                 );
 
         return http.build();
