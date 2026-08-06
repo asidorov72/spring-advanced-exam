@@ -66,7 +66,7 @@ class SecurityConfigTest {
     void adminPageShouldForwardRegularUserToAccessDeniedPage() throws Exception {
         mockMvc.perform(get("/admin"))
                 .andExpect(status().isForbidden())
-                .andExpect(forwardedUrl("/404"));
+                .andExpect(forwardedUrl("/error/403"));
     }
 
     @Test

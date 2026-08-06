@@ -15,9 +15,18 @@ public class HomeController {
         this.bookService = bookService;
     }
 
-    @GetMapping("/404")
-    public String notFound() {
-        return "404";
+    @GetMapping("/error/403")
+    public ModelAndView accessDenied() {
+        ModelAndView mv = new ModelAndView("errors");
+
+        mv.addObject("status", 403);
+        mv.addObject("error", "Forbidden");
+        mv.addObject(
+                "message",
+                "You do not have permission to access this page."
+        );
+
+        return mv;
     }
 
     @GetMapping("/")
