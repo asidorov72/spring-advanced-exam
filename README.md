@@ -13,6 +13,7 @@
 * Bean Validation
 * SLF4J / Logback
 * Spring Cache
+* Spring Scheduling
 
 ### Frontend
 
@@ -203,8 +204,6 @@ Sensitive information such as passwords and API keys are never written to the ap
 
 ---
 
----
-
 ## Spring Cache
 
 Caching is implemented using Spring Cache.
@@ -228,6 +227,45 @@ The cache is automatically invalidated after:
 * Book deletion
 
 This ensures that cached book collections always remain synchronized with the database.
+
+---
+
+## Spring Scheduling
+
+The application uses Spring Scheduling for automatic cache maintenance.
+
+Implemented features:
+
+* `@EnableScheduling`
+* `@Scheduled(cron = "0 0 3 * * *")`
+* `@Scheduled(initialDelay = 30000, fixedDelay = 300000)`
+
+Scheduled tasks:
+
+### Daily Cache Cleanup
+
+Runs every day at **03:00**.
+
+Responsibilities:
+
+* clears `recentBooks`
+* clears `featuredBooks`
+* clears `popularBooks`
+
+### Automatic Cache Warm-up
+
+Runs:
+
+* 30 seconds after application startup
+* every 5 minutes after the previous execution finishes
+
+Responsibilities:
+
+* preloads Recently Added Books
+* preloads Featured Books
+* preloads Popular Books
+
+This ensures that frequently accessed book collections remain cached and available with minimal database access.
 
 ---
 
@@ -256,7 +294,7 @@ The application supports multiple runtime environments through Spring Profiles.
 * `application-test.properties`
 * Isolated test configuration
 * Spring Security integration tests
-* Mocked Transaction Service client in application integration tests
+* Mocked TransactionFeignClient in application integration tests
 * TransactionFeignClient integration tests
 
 ---
@@ -383,6 +421,7 @@ Implemented:
 * Book management
 * Reservation management
 * Spring Cache
+* Spring Scheduling
 * Dedicated transaction microservice
 * REST communication through Spring Cloud OpenFeign
 * X-API-KEY authentication between microservices
@@ -416,7 +455,7 @@ Skipped: 0
 BUILD SUCCESS
 ```
 
-**Status:** Production-ready microservice-based application with Spring Security, Spring Cache, Spring Cloud OpenFeign, centralized exception handling, and automated testing.
+**Status:** Production-ready microservice-based application with Spring Security, Spring Cache, Spring Scheduling, Spring Cloud OpenFeign, centralized exception handling, and automated testing.
 
 The solution consists of two Spring Boot applications:
 
