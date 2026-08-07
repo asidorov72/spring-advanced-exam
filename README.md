@@ -12,6 +12,7 @@
 * Hibernate ORM
 * Bean Validation
 * SLF4J / Logback
+* Spring Cache
 
 ### Frontend
 
@@ -202,6 +203,34 @@ Sensitive information such as passwords and API keys are never written to the ap
 
 ---
 
+---
+
+## Spring Cache
+
+Caching is implemented using Spring Cache.
+
+Implemented features:
+
+* `@EnableCaching`
+* `@Cacheable`
+* `@CacheEvict`
+
+Cached collections:
+
+* Recently Added Books
+* Featured Books
+* Popular Books
+
+The cache is automatically invalidated after:
+
+* Book creation
+* Book update
+* Book deletion
+
+This ensures that cached book collections always remain synchronized with the database.
+
+---
+
 ## Configuration
 
 The application supports multiple runtime environments through Spring Profiles.
@@ -353,18 +382,16 @@ Implemented:
 * User management
 * Book management
 * Reservation management
+* Spring Cache
 * Dedicated transaction microservice
+* REST communication through Spring Cloud OpenFeign
 * X-API-KEY authentication between microservices
 * Transaction Management controller tests
 * Transaction Service OpenFeign client tests
-* REST communication through Spring Cloud OpenFeign
 * Separate transaction database
 * Automatic transaction creation
-* Transaction retrieval and deletion
-* Centralized exception handling
-* Custom runtime exceptions
-* Dynamic error page
-* Application logging
+* Automatic transaction deletion
+* Transaction retrieval
 * Administration area
 * Contact module with Mailtrap integration
 * Docker support
@@ -372,8 +399,24 @@ Implemented:
 * Spring Profiles
 * Environment-based configuration
 * Automated testing
+* Custom runtime exceptions
+* Built-in Spring exception handling
+* Centralized exception handling
+* Dynamic error page
+* Application logging
 
-**Status:** Fully functional microservice-based application.
+Current automated test result:
+
+```text
+Tests run: 26
+Failures: 0
+Errors: 0
+Skipped: 0
+
+BUILD SUCCESS
+```
+
+**Status:** Production-ready microservice-based application with Spring Security, Spring Cache, Spring Cloud OpenFeign, centralized exception handling, and automated testing.
 
 The solution consists of two Spring Boot applications:
 

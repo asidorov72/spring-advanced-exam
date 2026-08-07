@@ -7,6 +7,8 @@ import bg.softuni.booknestadvanced.model.dto.BookEditRequest;
 import bg.softuni.booknestadvanced.model.entity.Book;
 import bg.softuni.booknestadvanced.model.enums.BookStatus;
 import bg.softuni.booknestadvanced.repository.BookRepository;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -57,6 +59,14 @@ public class BookService {
         return bookMapper.toDto(book);
     }
 
+    @CacheEvict(
+            value = {
+                    "recentBooks",
+                    "featuredBooks",
+                    "popularBooks"
+            },
+            allEntries = true
+    )
     public void updateBook(UUID id, BookEditRequest request) {
 
         LOGGER.info(
@@ -96,6 +106,14 @@ public class BookService {
         );
     }
 
+    @CacheEvict(
+            value = {
+                    "recentBooks",
+                    "featuredBooks",
+                    "popularBooks"
+            },
+            allEntries = true
+    )
     public void createBook(BookEditRequest request) {
 
         LOGGER.info(
@@ -122,6 +140,14 @@ public class BookService {
         );
     }
 
+    @CacheEvict(
+            value = {
+                    "recentBooks",
+                    "featuredBooks",
+                    "popularBooks"
+            },
+            allEntries = true
+    )
     public void deleteBook(UUID id) {
 
         LOGGER.info(
@@ -151,6 +177,7 @@ public class BookService {
         );
     }
 
+    @Cacheable("recentBooks")
     public List<BookDto> getRecentlyAddedBooks() {
         return bookRepository
                 .findTop8ByStatusOrderByCreatedOnDesc(BookStatus.ACTIVE)
@@ -159,6 +186,7 @@ public class BookService {
                 .toList();
     }
 
+    @Cacheable("featuredBooks")
     public List<BookDto> getFeaturedBooks() {
         return bookRepository
                 .findTop4ByFeaturedTrueAndStatusOrderByCreatedOnDesc(BookStatus.ACTIVE)
@@ -168,6 +196,7 @@ public class BookService {
     }
 
     // Popular Books = ACTIVE книги, отсортированные по rentalPrice DESC, максимум 8
+    @Cacheable("popularBooks")
     public List<BookDto> getPopularBooks() {
         return bookRepository
                 .findAllByStatusOrderByRentalPriceDesc(BookStatus.ACTIVE)

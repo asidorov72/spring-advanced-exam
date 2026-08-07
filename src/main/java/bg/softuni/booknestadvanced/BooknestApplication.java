@@ -3,7 +3,9 @@ package bg.softuni.booknestadvanced;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
+import org.springframework.cache.annotation.EnableCaching;
 
+@EnableCaching
 @EnableFeignClients
 @SpringBootApplication
 public class BooknestApplication {
@@ -11,5 +13,4 @@ public class BooknestApplication {
     public static void main(String[] args) {
         SpringApplication.run(BooknestApplication.class, args);
     }
-
 }
