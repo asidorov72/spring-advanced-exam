@@ -168,6 +168,10 @@ Implemented custom exceptions:
 * `UserAlreadyExistsException`
 * `TransactionServiceException`
 
+Implemented built-in Spring exception handling:
+
+* `NoResourceFoundException`
+
 All application exceptions are processed by a centralized `GlobalExceptionHandler`, which renders a common `errors.html` page.
 
 The error page displays:
@@ -178,6 +182,7 @@ The error page displays:
 
 Handled HTTP statuses include:
 
+* `400 Bad Request`
 * `404 Not Found`
 * `409 Conflict`
 * `502 Bad Gateway`
@@ -193,7 +198,7 @@ Logging covers:
 * Transaction Service communication failures
 * Global exception handling
 
-Sensitive information such as passwords and API keys is never written to the application logs.
+Sensitive information such as passwords and API keys are never written to the application logs.
 
 ---
 

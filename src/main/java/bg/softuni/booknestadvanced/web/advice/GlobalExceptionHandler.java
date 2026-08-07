@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -115,5 +116,17 @@ public class GlobalExceptionHandler {
         model.addAttribute("message", message);
 
         return "errors";
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public String handleNoResourceFound(
+            NoResourceFoundException ex,
+            Model model
+    ) {
+        return buildErrorPage(
+                model,
+                HttpStatus.NOT_FOUND,
+                "The requested resource was not found."
+        );
     }
 }
