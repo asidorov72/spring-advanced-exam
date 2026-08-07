@@ -6,6 +6,7 @@ import bg.softuni.booknestadvanced.model.dto.TransactionResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import feign.FeignException;
 
 import java.util.List;
 import java.util.UUID;
@@ -70,6 +71,13 @@ public class TransactionServiceClient {
 
             LOGGER.info(
                     "Transaction deletion request for reservation {} completed successfully.",
+                    reservationId
+            );
+
+        } catch (FeignException.NotFound ex) {
+
+            LOGGER.warn(
+                    "No transaction found for reservation {}. Reservation deletion will continue.",
                     reservationId
             );
 
