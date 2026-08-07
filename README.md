@@ -12,6 +12,8 @@
 * Hibernate ORM
 * Bean Validation
 * SLF4J / Logback
+* Spring Cache
+* Spring Scheduling
 
 ### Frontend
 
@@ -202,6 +204,71 @@ Sensitive information such as passwords and API keys are never written to the ap
 
 ---
 
+## Spring Cache
+
+Caching is implemented using Spring Cache.
+
+Implemented features:
+
+* `@EnableCaching`
+* `@Cacheable`
+* `@CacheEvict`
+
+Cached collections:
+
+* Recently Added Books
+* Featured Books
+* Popular Books
+
+The cache is automatically invalidated after:
+
+* Book creation
+* Book update
+* Book deletion
+
+This ensures that cached book collections always remain synchronized with the database.
+
+---
+
+## Spring Scheduling
+
+The application uses Spring Scheduling for automatic cache maintenance.
+
+Implemented features:
+
+* `@EnableScheduling`
+* `@Scheduled(cron = "0 0 3 * * *")`
+* `@Scheduled(initialDelay = 30000, fixedDelay = 300000)`
+
+Scheduled tasks:
+
+### Daily Cache Cleanup
+
+Runs every day at **03:00**.
+
+Responsibilities:
+
+* clears `recentBooks`
+* clears `featuredBooks`
+* clears `popularBooks`
+
+### Automatic Cache Warm-up
+
+Runs:
+
+* 30 seconds after application startup
+* every 5 minutes after the previous execution finishes
+
+Responsibilities:
+
+* preloads Recently Added Books
+* preloads Featured Books
+* preloads Popular Books
+
+This ensures that frequently accessed book collections remain cached and available with minimal database access.
+
+---
+
 ## Configuration
 
 The application supports multiple runtime environments through Spring Profiles.
@@ -227,7 +294,7 @@ The application supports multiple runtime environments through Spring Profiles.
 * `application-test.properties`
 * Isolated test configuration
 * Spring Security integration tests
-* Mocked Transaction Service client in application integration tests
+* Mocked TransactionFeignClient in application integration tests
 * TransactionFeignClient integration tests
 
 ---
@@ -353,18 +420,17 @@ Implemented:
 * User management
 * Book management
 * Reservation management
+* Spring Cache
+* Spring Scheduling
 * Dedicated transaction microservice
+* REST communication through Spring Cloud OpenFeign
 * X-API-KEY authentication between microservices
 * Transaction Management controller tests
 * Transaction Service OpenFeign client tests
-* REST communication through Spring Cloud OpenFeign
 * Separate transaction database
 * Automatic transaction creation
-* Transaction retrieval and deletion
-* Centralized exception handling
-* Custom runtime exceptions
-* Dynamic error page
-* Application logging
+* Automatic transaction deletion
+* Transaction retrieval
 * Administration area
 * Contact module with Mailtrap integration
 * Docker support
@@ -372,8 +438,24 @@ Implemented:
 * Spring Profiles
 * Environment-based configuration
 * Automated testing
+* Custom runtime exceptions
+* Built-in Spring exception handling
+* Centralized exception handling
+* Dynamic error page
+* Application logging
 
-**Status:** Fully functional microservice-based application.
+Current automated test result:
+
+```text
+Tests run: 26
+Failures: 0
+Errors: 0
+Skipped: 0
+
+BUILD SUCCESS
+```
+
+**Status:** Production-ready microservice-based application with Spring Security, Spring Cache, Spring Scheduling, Spring Cloud OpenFeign, centralized exception handling, and automated testing.
 
 The solution consists of two Spring Boot applications:
 
